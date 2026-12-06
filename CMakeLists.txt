@@ -10,6 +10,25 @@ cmake_minimum_required( VERSION 3.24...99.99) # for REAL_PATH and $<LINK_LIBRARY
 
 project( mulle-core-all-load VERSION 0.9.0 LANGUAGES C)
 
+#
+# The vendored constituent tests in test/ are opt-in. mulle-core-all-load is
+# normally crafted as a dependency of other mulle-sde projects, so building
+# (let alone running) the constituent test executables by default is unwanted.
+# `include(CTest)` would declare BUILD_TESTING with a default of ON, so declare
+# it here as OFF instead. The tests are registered near the end of this file.
+#
+# A plain cmake checkout opts in with -DBUILD_TESTING=ON and runs `ctest`.
+#
+option( BUILD_TESTING "Build the vendored constituent test suite (ctest)" OFF)
+
+# Some constituent tests exercise hooks that the library only exposes when
+# built with MULLE_TEST (mulle_atinit_test_run_callbacks, mulle_atinit_reset).
+# cmake/share/CompilerFlagsC.cmake turns this into -DMULLE_TEST=1, the same way
+# `mulle-sde test` builds the test project.
+if( BUILD_TESTING)
+   set( MULLE_TEST ON)
+endif()
+
 # mulle-core-all-load is a force-linkable initialization library: its
 # atinit/atexit constructors must be whole-archived into every consumer, even
 # when no symbol of it is referenced directly. Objective-C projects want this
@@ -57,6 +76,18 @@ list( INSERT CMAKE_MODULE_PATH 0 "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include( Environment)
 
 include( Files)
+
+### Embedded libbacktrace
+
+if( NOT MINGW AND (MSVC OR CMAKE_C_SIMULATE_ID STREQUAL "MSVC"))
+   # MSVC/clang-cl use the DbgHelp backend instead of libbacktrace
+else()
+   # libbacktrace is embedded next to src/ (like mintomic in mulle-core) and
+   # has mutually exclusive sources, so it is built as an OBJECT library
+   # instead of by the amalgamated SOURCES list.
+   add_subdirectory( libbacktrace)
+   set( OTHER_LIBRARY_OBJECT_FILES $<TARGET_OBJECTS:mulle-libbacktrace>)
+endif()
 
 # Don't have this as default
 # include( IDESupport OPTIONAL)
@@ -113,6 +144,14 @@ if( LINK_PHASE)
 endif()
 
 include( Library)
+
+if( NOT MINGW AND (MSVC OR CMAKE_C_SIMULATE_ID STREQUAL "MSVC"))
+   target_link_libraries( "${LIBRARY_LINK_TARGET}" PUBLIC dbghelp)
+else()
+   target_include_directories( "${LIBRARY_COMPILE_TARGET}" PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/libbacktrace"
+   )
+endif()
 
 
 # use LIBRARY_COMPILE_TARGET for compiler options
@@ -237,15 +276,25 @@ if( LINK_PHASE)
    # MULLE_TRANSITIVE_LINK_LIBRARIES. It exports the force-link requirement
    # through an INTERFACE wrapper target, so it runs for both
    # add_subdirectory() and find_package() consumers, not just subprojects.
-   # It is generic and shared; StacktraceSupport reacts to it and is specific
-   # to the mulle-stacktrace sources compiled here. Include it after
-   # AllLoadSupport, which sets MULLE_ALL_LOAD_ACTIVE.
    #
    include( AllLoadSupport)
-   include( StacktraceSupport)
 endif()
 
 include( FinalOutput OPTIONAL)
+
+
+# Vendored constituent tests, runnable with `ctest`. They compile against the
+# amalgamated `mulle-core-all-load` target, so they can only be added once it
+# exists.
+#
+# Never register them as an add_subdirectory() subproject: the parent project's
+# ctest would then run our tests, and a parent that sets BUILD_TESTING=ON would
+# otherwise drag the whole suite into a consumer's build.
+if( BUILD_TESTING AND NOT IS_CMAKE_SUBPROJECT AND LINK_PHASE
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt")
+   enable_testing()
+   add_subdirectory( test)
+endif()
 
 
 ######

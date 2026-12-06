@@ -16,6 +16,7 @@ src/mulle-atinit/mulle-atinit.c
 src/mulle-core-all-load/mulle-core-all-load.c
 src/mulle-stacktrace/mulle-stacktrace-backtrace.c
 src/mulle-stacktrace/mulle-stacktrace.c
+src/mulle-stacktrace/mulle-stacktrace-dbghelp.c
 src/mulle-stacktrace/mulle-stacktrace-execinfo.c
 src/mulle-stacktrace/mulle-stacktrace-nop.c
 )

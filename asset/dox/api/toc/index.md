@@ -27,7 +27,8 @@
   is itself a `mulle-core` project whose sources are vendored in via `clib`
   (`clibmode=hardlink`) under `src/<name>` and compiled directly into the
   amalgam. The amalgam also depends on `mulle-c11`, `mulle-allocator`,
-  `mulle-thread`, `mulle-dlfcn`, and optionally `libbacktrace`.
+  `mulle-thread` and `mulle-dlfcn`. libbacktrace is embedded in
+  `mulle-stacktrace`, not a separate dependency.
 
 ## 2. Key Concepts & Design Philosophy
 
@@ -50,7 +51,7 @@
   provides LIFO exit callbacks that survive static linking and shared-library
   unloading.
 - **Backend-selectable stacktracing**: `mulle-stacktrace` chooses a backend at
-  compile time (`libbacktrace`, `execinfo`, or `NONE`) and abstracts it behind
+  compile time (`libbacktrace`, `dbghelp`, `execinfo`, or `NONE`) and abstracts it behind
   `struct mulle_stacktrace` with pluggable symbolizer/trimmer hooks.
 - The amalgam stays **static-only**: `mulle-atinit` and `mulle-atexit`
   deliberately `#error` when `MULLE_INCLUDE_DYNAMIC` is set — they are designed
@@ -183,25 +184,27 @@ static inline int   mulle_atexit( void (*f)(void))
 #define MULLE_STRACKTRACE_BACKEND_NONE          0
 #define MULLE_STRACKTRACE_BACKEND_LIBBACKTRACE  1
 #define MULLE_STRACKTRACE_BACKEND_EXECINFO      2
+#define MULLE_STRACKTRACE_BACKEND_DBGHELP       3
 
-#if defined( HAVE_LIB_LIBBACKTRACE) && ! defined( MULLE_STACKTRACE_NO_LIBBACKTRACE)
-# define MULLE_STRACKTRACE_BACKEND   MULLE_STRACKTRACE_BACKEND_LIBBACKTRACE
-#else
-# if (defined( __APPLE__) || defined( __linux__) || defined( __FreeBSD__) || defined( __OpenBSD__) || defined( __NetBSD__))
+#if defined( MULLE_STACKTRACE_NO_LIBBACKTRACE)
+# if defined( __has_include) && __has_include( <execinfo.h>)
 #  define MULLE_STRACKTRACE_BACKEND   MULLE_STRACKTRACE_BACKEND_EXECINFO
 # else
 #  define MULLE_STRACKTRACE_BACKEND   MULLE_STRACKTRACE_BACKEND_NONE
 # endif
+#elif defined( _MSC_VER) && ! defined( __MINGW32__)
+# define MULLE_STRACKTRACE_BACKEND   MULLE_STRACKTRACE_BACKEND_DBGHELP
+#else
+# define MULLE_STRACKTRACE_BACKEND   MULLE_STRACKTRACE_BACKEND_LIBBACKTRACE
 #endif
 ```
-- `HAVE_LIB_LIBBACKTRACE` selects `libbacktrace`; define
-  `MULLE_STACKTRACE_NO_LIBBACKTRACE` to disable libbacktrace even when it is
-  available. Fallback: `execinfo` on Apple/Linux/BSD, otherwise `NONE` (the
-  "nop" backend).
+- libbacktrace is embedded and selected for GCC/Clang targets; `dbghelp` is
+  used for MSVC/clang-cl. Define `MULLE_STACKTRACE_NO_LIBBACKTRACE` to select
+  the execinfo fallback when available, otherwise `NONE` (the "nop" backend).
 
 #### Version helpers and main types
 ```c
-#define MULLE__STACKTRACE_VERSION  ((0UL << 20) | (5 << 8) | 3)
+#define MULLE__STACKTRACE_VERSION  ((0UL << 20) | (6 << 8) | 0)
 
 static inline unsigned int   mulle_stacktrace_get_version_major( void)
 static inline unsigned int   mulle_stacktrace_get_version_minor( void)
@@ -322,7 +325,7 @@ char  *mulle_stacktrace_symbolize_nothing( void *adresse, size_t max, char *buf,
     differ: higher `priority` runs earlier.
   - Backend `NONE` means printed stacks may be empty; check
     `mulle_stacktrace_get_backend()`.
-  - If `libbacktrace` is available but undesired, define
+  - To force the execinfo fallback, define
     `MULLE_STACKTRACE_NO_LIBBACKTRACE` before including the header.
 - **Idiomatic usage:** use the amalgam in any program that needs guaranteed
   startup/exit callbacks and a debugging aid under static linking, without
@@ -409,15 +412,15 @@ Direct `mulle-sde` dependencies (from `.mulle/etc/sourcetree/config` and
   `mulle-atexit`.
 - `mulle-dlfcn` — dynamic symbol lookup (`mulle_dlsym_exe`) used on Windows
   dynamic builds.
-- `libbacktrace` — enables the `MULLE_STRACKTRACE_BACKEND_LIBBACKTRACE`
-  stacktrace backend (optional at runtime, but listed as a dependency).
+- libbacktrace is embedded in `mulle-stacktrace`; no separate dependency is
+  needed.
 
 Amalgamated constituent libraries (their sources are vendored into
 `src/<name>` via clib hardlinks and compiled into the archive):
 
 - `mulle-atinit` (version 0.3.3)
 - `mulle-atexit` (version 0.2.1)
-- `mulle-stacktrace` (version 0.5.3)
+- `mulle-stacktrace` (version 0.6.0)
 
 Each constituent also ships its own API TOC, installed to
 `share/<name>/dox/api/toc/index.md`; consult those for the detailed

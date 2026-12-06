@@ -1,21 +1,16 @@
 cmake_minimum_required(VERSION 3.24)
 project(test_external_consumer)
 
-# Simulate external consumer using add_subdirectory, like a git submodule
-# consumer would. The dependency is added as its own subdirectory and must
-# come before mulle-core-all-load, which inherits its headers, definitions
-# and link targets.
+# Simulate an external consumer using add_subdirectory, like a git submodule
+# consumer would. mulle-core-all-load is added as its own subdirectory and must
+# export its force-link interface.
 #
-# mulle-core is a dependency of this test project. mulle-sde keeps the
-# checkout of a dependency in the sourcetree stash (see `mulle-sde howto
-# testing`). Use MULLE_SOURCETREE_STASH_DIR when it is exported, and fall back
-# to the default "stash" directory of the test project otherwise.
-set(MULLE_SOURCETREE_STASH_DIR "$ENV{MULLE_SOURCETREE_STASH_DIR}")
-if(NOT MULLE_SOURCETREE_STASH_DIR)
-   set(MULLE_SOURCETREE_STASH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../stash")
-endif()
-
-add_subdirectory("${MULLE_SOURCETREE_STASH_DIR}/mulle-core" ${CMAKE_CURRENT_BINARY_DIR}/mulle-core_build)
+# This used to add a mulle-core checkout (from the mulle-sde sourcetree stash)
+# before mulle-core-all-load, but mulle-core-all-load does not depend on
+# mulle-core; it is tested on its own. Building the consumer therefore only
+# needs mulle-core-all-load's own dependencies (mulle-allocator, mulle-thread,
+# mulle-dlfcn), which the test driver passes via CMAKE_C_FLAGS and
+# CMAKE_LIBRARY_PATH/CMAKE_INCLUDE_PATH.
 add_subdirectory( ../.. mulle-core-all-load_build)
 
 if(NOT TARGET mulle-core-all-load)

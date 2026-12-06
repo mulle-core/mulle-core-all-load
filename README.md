@@ -1,6 +1,6 @@
 # mulle-core-all-load
 
-#### 🛸 mulle-core-all-load does something
+#### 🌋 Almagamated library of mulle-atexit + friends
 
 Force-linkable amalgamated library for mulle-core initialization libraries
 
@@ -38,7 +38,7 @@ with `-lmulle-core-all-load`.
 
 ### Add as a dependency with mulle-sde
 
-Use [mulle-sde](//github.com/mulle-sde) to add mulle-core-all-load to your project:
+Use [mulle-sde](https://mulle-sde.github.io/) to add mulle-core-all-load to your project:
 
 ``` sh
 mulle-sde add github:mulle-core/mulle-core-all-load
@@ -120,7 +120,7 @@ instead, force-link it explicitly:
 
 ## Install
 
-Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-core-all-load and all dependencies:
+Use [mulle-sde](https://mulle-sde.github.io/) to build and install mulle-core-all-load and all dependencies:
 
 ``` sh
 mulle-sde install --prefix /usr/local \
@@ -133,8 +133,6 @@ Install the requirements:
 
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
-| [libbacktrace](https://github.com/mulle-core/libbacktrace)             | A C library that may be linked into a C/C++ program to produce symbolic backtraces
-| [mulle-c11](https://github.com/mulle-c/mulle-c11)             | 🔀 Cross-platform C compiler glue (and some cpp conveniences)
 | [mulle-allocator](https://github.com/mulle-c/mulle-allocator)             | 🔄 Flexible C memory allocation scheme
 | [mulle-thread](https://github.com/mulle-concurrent/mulle-thread)             | 🔠 Cross-platform thread/mutex/tss/atomic operations in C
 | [mulle-dlfcn](https://github.com/mulle-core/mulle-dlfcn)             | ♿️ Shared library helper

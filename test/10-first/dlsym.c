@@ -1,8 +1,10 @@
 #include "include.h"
 
+#include <stdio.h>
+
 void  find_me( void)
 {
-   mulle_printf( "%s\n", __FUNCTION__);
+   printf( "%s\n", __FUNCTION__);
 }
 
 int  main( void)
@@ -15,7 +17,7 @@ int  main( void)
    adr    = dlsym( MULLE_RTLD_DEFAULT, symbol);
    if( ! adr)
    {
-      mulle_fprintf( stderr, "\"%s\" not found\n", symbol);
+      fprintf( stderr, "\"%s\" not found\n", symbol);
       return( -1);
    }
    f = (void (*)( void)) adr;
