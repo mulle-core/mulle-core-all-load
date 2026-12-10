@@ -1,3 +1,17 @@
+## 0.10.0
+
+
+
+feature: embed libbacktrace and add Windows DbgHelp backend
+
+* libbacktrace is now vendored and compiled in, removing the external mulle-core/libbacktrace dependency; all of its symbols are prefixed with ``mulle_`` so an embedded copy cannot collide with another libbacktrace in the same process
+* new DbgHelp stacktrace backend for MSVC and clang-cl (no MinGW), exposed as ``MULLE_STRACKTRACE_BACKEND_DBGHELP`` (3)
+* backend is now auto-selected: libbacktrace for GCC/Clang, dbghelp for MSVC/clang-cl, execinfo on ``<execinfo.h>`` (with an Android API >= 33 check) when ``MULLE_STACKTRACE_NO_LIBBACKTRACE`` is defined, else none; ``HAVE_LIB_LIBBACKTRACE`` is no longer required
+* trimmed stacktrace format now actually strips the address prefix and drops runtime startup frames `(`__libc_start`,` ``__clone`,` ``start_thread`,` ``_start`,` ``_dyld_start`)`
+* libbacktrace state creation is now race-safe (atomic compare-and-swap, loser state intentionally leaked), and repeated errors are reported only once instead of interleaving with the trace
+* ``mulle_stacktrace_count_frames`` now counts raw frames via ``backtrace_simple`` without symbolization or filtering
+
+
 ## 0.9.0
 
 

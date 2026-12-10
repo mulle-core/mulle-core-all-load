@@ -69,7 +69,7 @@ headers `<mulle-atinit/mulle-atinit.h>`, `<mulle-atexit/mulle-atexit.h>`,
 `_mulle-core-all-load-versioncheck.h` if present.
 
 ```c
-#define MULLE__CORE__ALL__LOAD_VERSION  ((0UL << 20) | (9 << 8) | 0)
+#define MULLE__CORE__ALL__LOAD_VERSION  ((0UL << 20) | (10 << 8) | 0)
 
 static inline unsigned int   mulle_core_all_load_get_version_major( void)
 static inline unsigned int   mulle_core_all_load_get_version_minor( void)
@@ -81,7 +81,7 @@ uint32_t   mulle_core_all_load_get_version( void);
 - **Purpose:** the single entry point for consumers; re-exports the amalgam's
   own version API plus the entire public API of the three constituents.
 - `MULLE__CORE__ALL__LOAD_VERSION` — packed version `major<<20 | minor<<8 |
-  patch`. Current value: 0.9.0.
+  patch`. Current value: 0.10.0.
 - `mulle_core_all_load_get_version_major/minor/patch( void)` — `static inline`
   accessors returning `unsigned int` components.
 - `mulle_core_all_load_get_version( void)` — returns the packed version as

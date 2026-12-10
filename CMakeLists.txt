@@ -8,7 +8,7 @@
 #
 cmake_minimum_required( VERSION 3.24...99.99) # for REAL_PATH and $<LINK_LIBRARY:...>
 
-project( mulle-core-all-load VERSION 0.9.0 LANGUAGES C)
+project( mulle-core-all-load VERSION 0.10.0 LANGUAGES C)
 
 #
 # The vendored constituent tests in test/ are opt-in. mulle-core-all-load is
