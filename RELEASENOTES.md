@@ -1,6 +1,16 @@
 ## 0.10.0
 
 
+* Skip dependency resolution unless `LINK_PHASE` is set, so a parallel
+  multi-phase craft no longer aborts with `"MULLE__FOO__LIBRARY` was not found"
+  before dependency libraries have been linked
+* Clear `LIBRARY_COMPILE_TARGET` and `LIBRARY_LINK_TARGET` for header-only
+  (INTERFACE) libraries, preventing `target_*()` personalization from failing
+  with `target "" is not built by this project` and stopping a previous
+  library's targets from leaking in
+
+
+
 
 feature: embed libbacktrace and add Windows DbgHelp backend
 
