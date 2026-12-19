@@ -1,7 +1,7 @@
 name: Artifacts
 
 env:
-  MULLE_SDE_DEFAULT_VERSION: staging
+  MULLE_SDE_DEFAULT_VERSION: latest
 
 on:
   release:
