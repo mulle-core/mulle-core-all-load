@@ -1,7 +1,7 @@
 name: Artifacts
 
 env:
-  MULLE_SDE_DEFAULT_VERSION: latest
+  MULLE_SDE_DEFAULT_VERSION: "${{ github.ref_name == 'staging' && 'staging' || 'latest' }}"
 
 on:
   release:
